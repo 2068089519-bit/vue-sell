@@ -1,7 +1,8 @@
 <template>
   <div id="app">
-    <home v-if="currentPage === 'home'" @goToShop="handleGoToShop" @goToTakeout="handleGoToTakeout"></home>
+    <home v-if="currentPage === 'home'" @goToShop="handleGoToShop" @goToTakeout="handleGoToTakeout" @goToGroupbuy="handleGoToGroupbuy"></home>
     <takeout v-else-if="currentPage === 'takeout'" @goBack="handleGoBackHome" @goToShop="handleGoToShop"></takeout>
+    <groupbuy v-else-if="currentPage === 'groupbuy'" @goBack="handleGoBackHome"></groupbuy>
     <div v-else class="shop-detail" @touchmove.prevent>
       <div class="back-btn" @click="goBack">
         <i class="icon-arrow_back"></i>
@@ -20,6 +21,7 @@
   import { getSeller } from 'api'
   import Home from 'components/home/home'
   import Takeout from 'components/takeout/takeout'
+  import Groupbuy from 'components/groupbuy/groupbuy'
   import VHeader from 'components/v-header/v-header'
   import Goods from 'components/goods/goods'
   import Ratings from 'components/ratings/ratings'
@@ -85,6 +87,9 @@
       handleGoToTakeout() {
         this.currentPage = 'takeout'
       },
+      handleGoToGroupbuy() {
+        this.currentPage = 'groupbuy'
+      },
       handleGoBackHome() {
         this.currentPage = 'home'
       },
@@ -101,6 +106,7 @@
     components: {
       Home,
       Takeout,
+      Groupbuy,
       Tab,
       VHeader
     }
@@ -130,9 +136,13 @@
         span
           font-size: 14px
 
+    >>> .header
+      .content-wrapper
+        padding-top: 68px
+
     .tab-wrapper
       position: fixed
-      top: 136px
+      top: 180px
       left: 0
       right: 0
       bottom: 0
