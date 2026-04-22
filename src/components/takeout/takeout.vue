@@ -9,8 +9,15 @@
       <div class="placeholder"></div>
     </div>
 
+    <div class="search-section">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="搜索商家名称、标签" v-model="searchText">
+      </div>
+    </div>
+
     <div class="shop-list">
-      <div class="shop-item" v-for="shop in shops" :key="shop.id" @click="handleShopClick(shop)">
+      <div class="shop-item" v-for="shop in filteredShops" :key="shop.id" @click="handleShopClick(shop)">
         <div class="shop-avatar">
           <img :src="shop.avatar" :alt="shop.name">
         </div>
@@ -43,6 +50,7 @@ export default {
   name: 'TakeoutPage',
   data() {
     return {
+      searchText: '',
       shops: [
         {
           id: 1,
@@ -191,6 +199,25 @@ export default {
       ]
     }
   },
+  computed: {
+    filteredShops() {
+      if (!this.searchText) {
+        return this.shops
+      }
+      const searchLower = this.searchText.toLowerCase()
+      return this.shops.filter(shop => {
+        if (shop.name.toLowerCase().includes(searchLower)) {
+          return true
+        }
+        if (shop.tags) {
+          return shop.tags.some(tag =>
+            tag.toLowerCase().includes(searchLower)
+          )
+        }
+        return false
+      })
+    }
+  },
   methods: {
     goBack() {
       this.$emit('goBack')
@@ -237,6 +264,34 @@ export default {
 
       .placeholder
         width: 60px
+
+    .search-section
+      padding: 12px 16px
+      background-color: $color-white
+      border-bottom: 1px solid $color-col-line
+
+      .search-box
+        display: flex
+        align-items: center
+        padding: 8px 16px
+        background-color: $color-background-ssss
+        border-radius: 20px
+
+        .search-icon
+          font-size: 16px
+          margin-right: 8px
+          color: rgba(7, 17, 27, 0.5)
+
+        input
+          flex: 1
+          background: transparent
+          border: none
+          outline: none
+          color: $color-background
+          font-size: 14px
+
+          &::placeholder
+            color: rgba(7, 17, 27, 0.4)
 
     .shop-list
       padding: 0 16px
