@@ -30,9 +30,9 @@
     </div>
 
     <div class="recommend-section">
-      <h3 class="section-title">推荐商家</h3>
-      <div class="shop-list" v-if="recommendShops.length > 0">
-        <div class="shop-item" v-for="shop in recommendShops" :key="shop.id" @click="handleShopClick(shop)">
+      <h3 class="section-title">{{ searchText ? '搜索结果' : '推荐商家' }}</h3>
+      <div class="shop-list" v-if="filteredShops.length > 0">
+        <div class="shop-item" v-for="shop in filteredShops" :key="shop.id" @click="handleShopClick(shop)">
           <div class="shop-avatar">
             <img :src="shop.avatar" alt="shop.name">
           </div>
@@ -51,7 +51,7 @@
         </div>
       </div>
       <div class="empty-tips" v-else>
-        <p>暂无推荐商家</p>
+        <p>{{ searchText ? '未找到相关商家' : '暂无推荐商家' }}</p>
       </div>
     </div>
   </div>
@@ -150,6 +150,17 @@ export default {
   },
   created() {
     this._initLocation()
+  },
+  computed: {
+    filteredShops() {
+      if (!this.searchText) {
+        return this.recommendShops
+      }
+      const searchLower = this.searchText.toLowerCase()
+      return this.recommendShops.filter(shop =>
+        shop.name.toLowerCase().includes(searchLower)
+      )
+    }
   },
   methods: {
     _initLocation() {

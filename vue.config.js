@@ -1,12 +1,22 @@
 const webpack = require('webpack')
 const path = require('path')
 const appData = require('./data.json')
-const seller = appData.seller
-const goods = appData.goods
-const ratings = appData.ratings
+const shops = require('./src/data/shops')
 
 function resolve(dir) {
   return path.join(__dirname, dir)
+}
+
+function getShopData(id) {
+  const shopId = parseInt(id) || 0
+  if (shops[shopId]) {
+    return shops[shopId]
+  }
+  return {
+    seller: appData.seller,
+    goods: appData.goods,
+    ratings: appData.ratings
+  }
 }
 
 module.exports = {
@@ -29,21 +39,24 @@ module.exports = {
   devServer: {
     before(app) {
       app.get('/api/seller', function (req, res) {
+        const shopData = getShopData(req.query.id)
         res.json({
           errno: 0,
-          data: seller
+          data: shopData.seller || appData.seller
         })
       })
       app.get('/api/goods', function (req, res) {
+        const shopData = getShopData(req.query.id)
         res.json({
           errno: 0,
-          data: goods
+          data: shopData.goods || appData.goods
         })
       })
       app.get('/api/ratings', function (req, res) {
+        const shopData = getShopData(req.query.id)
         res.json({
           errno: 0,
-          data: ratings
+          data: shopData.ratings || appData.ratings
         })
       })
     }
