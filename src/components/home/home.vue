@@ -187,6 +187,8 @@ export default {
     handleCategoryClick(category) {
       if (category.name === '外卖') {
         this.$emit('goToTakeout')
+      } else if (category.name === '团购') {
+        this.$emit('goToGroupbuy')
       } else {
         this.$createToast({
           txt: `点击了${category.name}`,
