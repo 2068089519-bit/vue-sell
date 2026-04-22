@@ -1,55 +1,45 @@
-var express = require('express');
-var config = require('./config/index');
+const express = require('express')
 
-var port = process.env.PORT || config.build.port;
+const app = express()
 
-var app = express();
+const appData = require('./data.json')
+const seller = appData.seller
+const goods = appData.goods
+const ratings = appData.ratings
 
-var router = express.Router();
+const router = express.Router()
 
-router.get('/', function (req, res, next) {
-	req.url = '/index.html';
-	next();
-});
+router.get('/seller', function (req, res) {
+  res.json({
+    errno: 0,
+    data: seller
+  })
+})
 
-app.use(router);
+router.get('/goods', function (req, res) {
+  res.json({
+    errno: 0,
+    data: goods
+  })
+})
 
-var appData = require('./data.json');
-var seller = appData.seller;
-var goods = appData.goods;
-var ratings = appData.ratings;
+router.get('/ratings', function (req, res) {
+  res.json({
+    errno: 0,
+    data: ratings
+  })
+})
 
-var apiRoutes = express.Router();
+app.use('/api', router)
 
-apiRoutes.get('/seller', function (req, res) {
-	res.json({
-		errno: 0,
-		data: seller
-	});
-});
+app.use(express.static('./dist'))
 
-apiRoutes.get('/goods', function (req, res) {
-	res.json({
-		errno: 0,
-		data: goods
-	});
-});
-
-apiRoutes.get('/ratings', function (req, res) {
-	res.json({
-		errno: 0,
-		data: ratings
-	});
-}); 
-
-app.use('/api', apiRoutes);
-
-app.use(express.static('./dist'));
+const port = process.env.PORT || 8900
 
 module.exports = app.listen(port, function (err) {
-	if (err) {
-		console.log(err);
-		return
-	}
-	console.log('Listening at http://localhost:' + port + '\n')
-});
+  if (err) {
+    console.log(err)
+    return
+  }
+  console.log('Listening at http://localhost:' + port + '\n')
+})

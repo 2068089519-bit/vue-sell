@@ -1,72 +1,120 @@
 <template>
-  <div>
-    <v-header :seller="seller"></v-header>
-    <div class="tab border-1px">
-      <div class="tab-item">
-        <router-link to="/goods">商品</router-link>
+  <div id="app">
+    <home v-if="!showShop" @goToShop="handleGoToShop"></home>
+    <div v-else class="shop-detail" @touchmove.prevent>
+      <div class="back-btn" @click="goBack">
+        <i class="icon-arrow_back"></i>
+        <span>返回首页</span>
       </div>
-      <div class="tab-item">
-        <router-link to="/ratings">评论</router-link>
-      </div>
-      <div class="tab-item">
-        <router-link to="/seller">商家</router-link>
+      <v-header :seller="seller"></v-header>
+      <div class="tab-wrapper">
+        <tab :tabs="tabs"></tab>
       </div>
     </div>
-    <keep-alive>
-      <router-view :seller="seller"></router-view>
-    </keep-alive>
   </div>
 </template>
 
-<script type="text/ecmascript-6">
-  import { urlParse } from 'common/js/util';
-  import header from 'components/header/header.vue';
-
-  const ERR_OK = 0;
-  const debug = process.env.NODE_ENV !== 'production';
+<script>
+  import qs from 'query-string'
+  import { getSeller } from 'api'
+  import Home from 'components/home/home'
+  import VHeader from 'components/v-header/v-header'
+  import Goods from 'components/goods/goods'
+  import Ratings from 'components/ratings/ratings'
+  import Seller from 'components/seller/seller'
+  import Tab from 'components/tab/tab'
 
   export default {
     data() {
       return {
+        showShop: false,
         seller: {
-          id: (() => {
-            let queryParam = urlParse();
-            return queryParam.id;
-          })()
+          id: qs.parse(location.search).id || 1
         }
-      };
+      }
+    },
+    computed: {
+      tabs() {
+        return [
+          {
+            label: '商品',
+            component: Goods,
+            data: {
+              seller: this.seller
+            }
+          },
+          {
+            label: '评论',
+            component: Ratings,
+            data: {
+              seller: this.seller
+            }
+          },
+          {
+            label: '商家',
+            component: Seller,
+            data: {
+              seller: this.seller
+            }
+          }
+        ]
+      }
     },
     created() {
-      const url = debug ? '/api/seller' : 'http://ustbhuangyi.com/sell/api/seller';
-      this.$http.get(url + '?id=' + this.seller.id).then((response) => {
-        response = response.body;
-        if (response.errno === ERR_OK) {
-          this.seller = Object.assign({}, this.seller, response.data);
-        }
-      });
+      this._getSeller()
+    },
+    methods: {
+      _getSeller() {
+        getSeller({
+          id: this.seller.id
+        }).then((seller) => {
+          this.seller = Object.assign({}, this.seller, seller)
+        })
+      },
+      handleGoToShop(shop) {
+        this.seller.id = shop.id
+        this._getSeller()
+        this.showShop = true
+      },
+      goBack() {
+        this.showShop = false
+      }
     },
     components: {
-      'v-header': header
+      Home,
+      Tab,
+      VHeader
     }
-  };
+  }
 </script>
 
-<style lang="stylus" rel="stylesheet/stylus">
-  @import "./common/stylus/mixin.styl"
+<style lang="stylus" scoped>
+  #app
+    .shop-detail
+      .back-btn
+        position: fixed
+        top: 0
+        left: 0
+        right: 0
+        z-index: 100
+        display: flex
+        align-items: center
+        padding: 12px 16px
+        background-color: rgba(0, 0, 0, 0.3)
+        color: $color-white
+        cursor: pointer
 
-  .tab
-    display: flex
-    width: 100%
-    height: 40px
-    line-height: 40px
-    border-1px(rgba(7, 17, 27, 0.1))
-    .tab-item
-      flex: 1
-      text-align: center
-      & > a
-        display: block
-        font-size: 14px
-        color: rgb(77, 85, 93)
-        &.active
-          color: rgb(240, 20, 20)
+        i
+          font-size: 20px
+          margin-right: 8px
+
+        span
+          font-size: 14px
+
+    .tab-wrapper
+      position: fixed
+      top: 136px
+      left: 0
+      right: 0
+      bottom: 0
 </style>
