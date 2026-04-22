@@ -1,10 +1,11 @@
 <template>
   <div id="app">
-    <home v-if="!showShop" @goToShop="handleGoToShop"></home>
+    <home v-if="currentPage === 'home'" @goToShop="handleGoToShop" @goToTakeout="handleGoToTakeout"></home>
+    <takeout v-else-if="currentPage === 'takeout'" @goBack="handleGoBackHome" @goToShop="handleGoToShop"></takeout>
     <div v-else class="shop-detail" @touchmove.prevent>
       <div class="back-btn" @click="goBack">
         <i class="icon-arrow_back"></i>
-        <span>返回首页</span>
+        <span>{{ backText }}</span>
       </div>
       <v-header :seller="seller"></v-header>
       <div class="tab-wrapper">
@@ -18,6 +19,7 @@
   import qs from 'query-string'
   import { getSeller } from 'api'
   import Home from 'components/home/home'
+  import Takeout from 'components/takeout/takeout'
   import VHeader from 'components/v-header/v-header'
   import Goods from 'components/goods/goods'
   import Ratings from 'components/ratings/ratings'
@@ -27,7 +29,8 @@
   export default {
     data() {
       return {
-        showShop: false,
+        currentPage: 'home',
+        previousPage: 'home',
         seller: {
           id: qs.parse(location.search).id || 1
         }
@@ -58,6 +61,14 @@
             }
           }
         ]
+      },
+      backText() {
+        if (this.previousPage === 'home') {
+          return '返回首页'
+        } else if (this.previousPage === 'takeout') {
+          return '返回外卖'
+        }
+        return '返回'
       }
     },
     created() {
@@ -71,17 +82,25 @@
           this.seller = Object.assign({}, this.seller, seller)
         })
       },
+      handleGoToTakeout() {
+        this.currentPage = 'takeout'
+      },
+      handleGoBackHome() {
+        this.currentPage = 'home'
+      },
       handleGoToShop(shop) {
+        this.previousPage = this.currentPage
         this.seller.id = shop.id
         this._getSeller()
-        this.showShop = true
+        this.currentPage = 'shop'
       },
       goBack() {
-        this.showShop = false
+        this.currentPage = this.previousPage
       }
     },
     components: {
       Home,
+      Takeout,
       Tab,
       VHeader
     }

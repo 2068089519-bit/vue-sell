@@ -1,10 +1,16 @@
 <template>
   <div class="home">
     <div class="header">
-      <div class="location" @click="handleLocation">
-        <span class="location-icon">📍</span>
-        <span class="location-text">{{ currentLocation }}</span>
-        <span class="arrow">▼</span>
+      <div class="header-top">
+        <div class="location" @click="handleLocation">
+          <span class="location-icon">📍</span>
+          <span class="location-text">{{ currentLocation }}</span>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="delivery-brand">
+          <span class="delivery-logo">🐦</span>
+          <span class="delivery-name">蜂鸟专送</span>
+        </div>
       </div>
       <div class="search-box">
         <span class="search-icon">🔍</span>
@@ -168,10 +174,14 @@ export default {
       }).show()
     },
     handleCategoryClick(category) {
-      this.$createToast({
-        txt: `点击了${category.name}`,
-        time: 1500
-      }).show()
+      if (category.name === '外卖') {
+        this.$emit('goToTakeout')
+      } else {
+        this.$createToast({
+          txt: `点击了${category.name}`,
+          time: 1500
+        }).show()
+      }
     },
     handleShopClick(shop) {
       this.$emit('goToShop', shop)
@@ -191,35 +201,55 @@ export default {
 
     .header
       display: flex
-      align-items: center
+      flex-direction: column
       padding: 12px 16px
       background-color: $color-blue
       color: $color-white
 
-      .location
+      .header-top
         display: flex
+        justify-content: space-between
         align-items: center
-        margin-right: 12px
-        cursor: pointer
+        margin-bottom: 12px
 
-        .location-icon
-          font-size: 18px
-          margin-right: 4px
+        .location
+          display: flex
+          align-items: center
+          cursor: pointer
 
-        .location-text
-          font-size: 14px
-          font-weight: 500
-          max-width: 100px
-          overflow: hidden
-          text-overflow: ellipsis
-          white-space: nowrap
+          .location-icon
+            font-size: 18px
+            margin-right: 4px
 
-        .arrow
-          font-size: 10px
-          margin-left: 2px
+          .location-text
+            font-size: 14px
+            font-weight: 500
+            max-width: 100px
+            overflow: hidden
+            text-overflow: ellipsis
+            white-space: nowrap
+
+          .arrow
+            font-size: 10px
+            margin-left: 2px
+
+        .delivery-brand
+          display: flex
+          align-items: center
+          padding: 4px 8px
+          background-color: rgba(255, 255, 255, 0.2)
+          border-radius: 12px
+          cursor: pointer
+
+          .delivery-logo
+            font-size: 16px
+            margin-right: 4px
+
+          .delivery-name
+            font-size: 12px
+            font-weight: 500
 
       .search-box
-        flex: 1
         display: flex
         align-items: center
         padding: 8px 12px
