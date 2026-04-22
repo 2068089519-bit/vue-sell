@@ -7,9 +7,17 @@
           <span class="location-text">{{ currentLocation }}</span>
           <span class="arrow">▼</span>
         </div>
-        <div class="delivery-brand">
-          <span class="delivery-logo">🐦</span>
-          <span class="delivery-name">蜂鸟专送</span>
+        <div class="user-section">
+          <template v-if="!currentUser">
+            <span class="auth-btn login-btn" @click="handleLogin">登录</span>
+            <span class="auth-btn register-btn" @click="handleRegister">注册</span>
+          </template>
+          <template v-else>
+            <div class="user-info" @click="handleUserInfo">
+              <img class="user-avatar" :src="currentUser.avatar" alt="用户头像">
+              <span class="user-name">{{ currentUser.nickname }}</span>
+            </div>
+          </template>
         </div>
       </div>
       <div class="search-box">
@@ -58,8 +66,16 @@
 </template>
 
 <script>
+import { loadUser, removeUser } from 'common/js/user'
+
 export default {
   name: 'home',
+  props: {
+    currentUser: {
+      type: Object,
+      default: null
+    }
+  },
   data() {
     return {
       currentLocation: '定位中...',
@@ -109,9 +125,9 @@ export default {
         },
         {
           id: 8,
-          name: '更多',
-          emoji: '⋯',
-          color: '#636e72'
+          name: '代金券',
+          emoji: '🎫',
+          color: '#fd9644'
         }
       ],
       recommendShops: [
@@ -189,15 +205,56 @@ export default {
         this.$emit('goToTakeout')
       } else if (category.name === '团购') {
         this.$emit('goToGroupbuy')
-      } else {
-        this.$createToast({
-          txt: `点击了${category.name}`,
-          time: 1500
-        }).show()
+      } else if (category.name === '酒店民宿') {
+        this.$emit('goToHotel')
+      } else if (category.name === '买药') {
+        this.$emit('goToPharmacy')
+      } else if (category.name === '超市') {
+        this.$emit('goToSupermarket')
+      } else if (category.name === '生鲜') {
+        this.$emit('goToFresh')
+      } else if (category.name === '鲜花') {
+        this.$emit('goToFlower')
+      } else if (category.name === '代金券') {
+        this.$emit('goToVoucher')
       }
     },
     handleShopClick(shop) {
       this.$emit('goToShop', shop)
+    },
+    handleLogin() {
+      this.$emit('goToLogin')
+    },
+    handleRegister() {
+      this.$emit('goToRegister')
+    },
+    handleUserInfo() {
+      if (this.$createActionSheet) {
+        this.$createActionSheet({
+          title: '用户操作',
+          data: [
+            { content: '我的代金券' },
+            { content: '退出登录' }
+          ],
+          onSelect: (item, index) => {
+            if (index === 0) {
+              this.$emit('goToVoucher')
+            } else if (index === 1) {
+              removeUser()
+              this.$createToast({
+                txt: '已退出登录',
+                time: 1500
+              }).show()
+              this.$emit('userLoggedOut')
+            }
+          }
+        }).show()
+      } else {
+        this.$createToast({
+          txt: '用户菜单功能开发中...',
+          time: 1500
+        }).show()
+      }
     }
   }
 }
@@ -246,21 +303,44 @@ export default {
             font-size: 10px
             margin-left: 2px
 
-        .delivery-brand
+        .user-section
           display: flex
           align-items: center
-          padding: 4px 8px
-          background-color: rgba(255, 255, 255, 0.2)
-          border-radius: 12px
-          cursor: pointer
 
-          .delivery-logo
-            font-size: 16px
-            margin-right: 4px
+          .auth-btn
+            font-size: 13px
+            padding: 6px 16px
+            border-radius: 16px
+            cursor: pointer
+            margin-left: 8px
 
-          .delivery-name
-            font-size: 12px
-            font-weight: 500
+            &.login-btn
+              background-color: rgba(255, 255, 255, 0.2)
+
+            &.register-btn
+              background-color: $color-white
+              color: $color-blue
+              font-weight: 500
+
+          .user-info
+            display: flex
+            align-items: center
+            cursor: pointer
+
+            .user-avatar
+              width: 32px
+              height: 32px
+              border-radius: 50%
+              margin-right: 6px
+              border: 2px solid rgba(255, 255, 255, 0.5)
+
+            .user-name
+              font-size: 13px
+              font-weight: 500
+              max-width: 80px
+              overflow: hidden
+              text-overflow: ellipsis
+              white-space: nowrap
 
       .search-box
         display: flex
